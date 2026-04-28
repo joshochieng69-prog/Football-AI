@@ -51,7 +51,7 @@ export default function Home() {
           <div className="flex items-center gap-2">
             <Trophy className="w-6 h-6 text-accent" />
             <span className="text-xl font-bold bg-gradient-to-r from-accent to-accent/60 bg-clip-text text-transparent">
-              SoccerStar AI
+              Football AI
             </span>
           </div>
           {!isAuthenticated && (
@@ -207,7 +207,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="border-t border-border/50 py-8 bg-card/50">
         <div className="container max-w-6xl mx-auto px-4 text-center text-muted-foreground">
-          <p>&copy; 2026 SoccerStar AI. Transform yourself into a football legend.</p>
+          <p>&copy; 2026 Football AI. Transform yourself into a football legend.</p>
         </div>
       </footer>
     </div>

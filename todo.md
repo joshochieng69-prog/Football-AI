@@ -1,4 +1,4 @@
-# SoccerStar AI - Project TODO
+# Football AI - Project TODO
 
 ## Phase 1: Architecture & Planning
 - [x] Create project plan and phase breakdown

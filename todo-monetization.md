@@ -1,4 +1,4 @@
-# SoccerStar AI - Monetization Implementation TODO
+# Football AI - Monetization Implementation TODO
 
 ## Phase 1: Architecture Planning
 - [ ] Define subscription tiers (Free, Pro, Premium)

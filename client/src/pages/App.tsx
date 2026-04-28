@@ -52,7 +52,7 @@ export default function AppPage() {
           <div className="flex items-center gap-2">
             <Trophy className="w-6 h-6 text-accent" />
             <span className="text-xl font-bold bg-gradient-to-r from-accent to-accent/60 bg-clip-text text-transparent">
-              SoccerStar AI
+              Football AI
             </span>
           </div>
           <div className="flex items-center gap-2">
