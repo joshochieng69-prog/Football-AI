@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, generations, InsertGeneration, Generation, generationHistory, InsertGenerationHistory } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,90 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function createGeneration(data: InsertGeneration): Promise<Generation | null> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create generation: database not available");
+    return null;
+  }
+
+  try {
+    const result = await db.insert(generations).values(data);
+    const id = result[0].insertId;
+    const gen = await db.select().from(generations).where(eq(generations.id, id as number)).limit(1);
+    return gen.length > 0 ? gen[0] : null;
+  } catch (error) {
+    console.error("[Database] Failed to create generation:", error);
+    throw error;
+  }
+}
+
+export async function getGenerationsByUserId(userId: number): Promise<Generation[]> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get generations: database not available");
+    return [];
+  }
+
+  try {
+    return await db.select().from(generations).where(eq(generations.userId, userId)).orderBy(desc(generations.createdAt));
+  } catch (error) {
+    console.error("[Database] Failed to get generations:", error);
+    throw error;
+  }
+}
+
+export async function getGenerationById(id: number): Promise<Generation | null> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get generation: database not available");
+    return null;
+  }
+
+  try {
+    const result = await db.select().from(generations).where(eq(generations.id, id)).limit(1);
+    return result.length > 0 ? result[0] : null;
+  } catch (error) {
+    console.error("[Database] Failed to get generation:", error);
+    throw error;
+  }
+}
+
+export async function addToGenerationHistory(data: InsertGenerationHistory): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot add to history: database not available");
+    return;
+  }
+
+  try {
+    await db.insert(generationHistory).values(data);
+  } catch (error) {
+    console.error("[Database] Failed to add to history:", error);
+    throw error;
+  }
+}
+
+export async function getGenerationHistoryBySessionId(sessionId: string): Promise<Generation[]> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get history: database not available");
+    return [];
+  }
+
+  try {
+    const historyRecords = await db
+      .select()
+      .from(generationHistory)
+      .where(eq(generationHistory.sessionId, sessionId))
+      .orderBy(desc(generationHistory.createdAt));
+
+    const genIds = historyRecords.map((h) => h.generationId);
+    if (genIds.length === 0) return [];
+
+    return await db.select().from(generations).where(inArray(generations.id, genIds));
+  } catch (error) {
+    console.error("[Database] Failed to get history:", error);
+    throw error;
+  }
+}

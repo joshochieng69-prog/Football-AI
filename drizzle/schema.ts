@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, json, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -25,4 +25,33 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+export const generations = mysqlTable("generations", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  uploadedPhotoUrl: text("uploadedPhotoUrl").notNull(),
+  generatedImageUrl: text("generatedImageUrl").notNull(),
+  customizationOptions: json("customizationOptions").$type<{
+    actionType: "scoring" | "dribbling" | "celebrating" | "tackling" | "freeKick" | "teamPhoto";
+    jerseyKit: string;
+    stadiumSetting: "packedStadium" | "trainingGround" | "nightMatch" | "worldCupFinal";
+    playerName?: string;
+    playerNumber?: string;
+  }>().notNull(),
+  generationPrompt: text("generationPrompt").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Generation = typeof generations.$inferSelect;
+export type InsertGeneration = typeof generations.$inferInsert;
+
+export const generationHistory = mysqlTable("generationHistory", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  generationId: int("generationId").notNull(),
+  sessionId: varchar("sessionId", { length: 128 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type GenerationHistory = typeof generationHistory.$inferSelect;
+export type InsertGenerationHistory = typeof generationHistory.$inferInsert;
