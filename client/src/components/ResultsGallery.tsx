@@ -69,6 +69,7 @@ export default function ResultsGallery({ images }: ResultsGalleryProps) {
               <img
                 src={image.generatedImageUrl}
                 alt={`Generated football image ${index + 1}`}
+                loading="lazy"
                 className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300"
               />
               {/* Overlay on hover */}

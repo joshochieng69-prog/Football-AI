@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { Zap } from "lucide-react";
+import LoadingFootball from "./LoadingFootball";
 
 interface SceneCustomizationProps {
   photoUrl: string;
@@ -87,8 +88,15 @@ export default function SceneCustomization({
     } catch (error) {
       console.error("Generation error:", error);
       toast.error("Failed to generate image. Please try again.");
+      // Reset loading state by calling onGenerationComplete with null
+      // This ensures the loading indicator disappears on error
+      onGenerationComplete(null as any);
     }
   };
+
+  if (isGenerating) {
+    return <LoadingFootball />;
+  }
 
   return (
     <div className="space-y-6">

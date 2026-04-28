@@ -90,7 +90,9 @@ export default function AppPage() {
                   onGenerationStart={() => setIsGenerating(true)}
                   onGenerationComplete={(image: any) => {
                     setIsGenerating(false);
-                    setGeneratedImages((prev) => [image, ...prev]);
+                    if (image && image.id) {
+                      setGeneratedImages((prev) => [image, ...prev]);
+                    }
                   }}
                   isGenerating={isGenerating}
                 />
