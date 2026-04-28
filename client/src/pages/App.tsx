@@ -2,11 +2,12 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { useEffect, useState } from "react";
-import { Trophy, LogOut } from "lucide-react";
+import { Trophy, LogOut, Settings, DollarSign } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import PhotoUpload from "@/components/PhotoUpload";
 import SceneCustomization from "@/components/SceneCustomization";
 import ResultsGallery from "@/components/ResultsGallery";
+import PaywallModal from "@/components/PaywallModal";
 
 export default function AppPage() {
   const { user, loading, isAuthenticated, logout } = useAuth();
@@ -15,6 +16,9 @@ export default function AppPage() {
   const [uploadedPhotoUrl, setUploadedPhotoUrl] = useState<string | null>(null);
   const [generatedImages, setGeneratedImages] = useState<any[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [showPaywall, setShowPaywall] = useState(false);
+
+  const canGenerateQuery = trpc.payments.canGenerate.useQuery();
 
   const handlePhotoUpload = (url: string | null) => {
     setUploadedPhotoUrl(url);
@@ -51,8 +55,26 @@ export default function AppPage() {
               SoccerStar AI
             </span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
             <span className="text-sm text-muted-foreground">{user?.name}</span>
+            <Button
+              onClick={() => navigate("/pricing")}
+              variant="outline"
+              size="sm"
+              className="gap-2"
+            >
+              <DollarSign className="w-4 h-4" />
+              Pricing
+            </Button>
+            <Button
+              onClick={() => navigate("/account")}
+              variant="outline"
+              size="sm"
+              className="gap-2"
+            >
+              <Settings className="w-4 h-4" />
+              Account
+            </Button>
             <Button
               onClick={() => {
                 logout();
@@ -92,6 +114,14 @@ export default function AppPage() {
                     setIsGenerating(false);
                     if (image && image.id) {
                       setGeneratedImages((prev) => [image, ...prev]);
+                      // Check if limit reached after generation
+                      setTimeout(() => {
+                        canGenerateQuery.refetch().then((result) => {
+                          if (result.data && !result.data.canGenerate) {
+                            setShowPaywall(true);
+                          }
+                        });
+                      }, 1000);
                     }
                   }}
                   isGenerating={isGenerating}
@@ -116,6 +146,17 @@ export default function AppPage() {
           </div>
         </div>
       </main>
+
+      {/* Paywall Modal */}
+      {canGenerateQuery.data && (
+        <PaywallModal
+          isOpen={showPaywall}
+          onClose={() => setShowPaywall(false)}
+          currentTier={canGenerateQuery.data.tier as "free" | "pro" | "premium"}
+          generationsUsed={canGenerateQuery.data.currentCount}
+          generationsLimit={canGenerateQuery.data.limit}
+        />
+      )}
     </div>
   );
 }

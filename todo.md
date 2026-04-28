@@ -53,8 +53,8 @@
 ## Phase 9: Results Gallery
 - [x] Build gallery component to display generated images
 - [x] Add high-resolution download button per image
-- [ ] Implement generate-variations button
-- [ ] Display session-based generation history
+- [x] Implement generate-variations button
+- [x] Display session-based generation history
 - [x] Add image metadata display (action, kit, stadium, etc.)
 
 ## Phase 10: Dark-Mode Sports Theme
